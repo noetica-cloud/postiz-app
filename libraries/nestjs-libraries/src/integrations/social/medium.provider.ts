@@ -13,16 +13,13 @@ import { Integration } from '@prisma/client';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import { MediumSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/medium.settings.dto';
 import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
-import { AuthService } from '@gitroom/helpers/auth/auth.service';
 
 // Medium stopped issuing integration tokens and accepts no new OAuth
 // application, so an account without an old token can only be reached the way
 // the website does: with the session cookies of a signed-in browser.
+// Such a channel keeps the cookie line as its access token, where an
+// integration token is otherwise.
 type MediumCookies = { sid: string; uid?: string; xsrf: string };
-
-// Marks an access token that holds encrypted session cookies. An integration
-// token is plain hex, so it never starts with it.
-const COOKIES_PREFIX = 'cookies:';
 
 export class MediumProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 3; // Medium has lenient publishing limits
@@ -87,26 +84,23 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
   // What the user pasted: a whole cookie line, the bare value of `sid`
   // (it starts with "1:"), or an integration token (undefined).
   private parseCookies(value: string): MediumCookies | undefined {
-    const trimmed = (value || '').trim();
+    const trimmed = (value || '').trim().replace(/^cookie:\s*/i, '');
     if (!/(^|;\s*)sid=/.test(trimmed)) {
       return trimmed.startsWith('1:')
         ? { sid: trimmed, xsrf: makeSecureId(16) }
         : undefined;
     }
 
-    const cookies = trimmed
-      .replace(/^cookie:\s*/i, '')
-      .split(';')
-      .reduce((all, part) => {
-        const index = part.indexOf('=');
-        if (index === -1) {
-          return all;
-        }
-        return {
-          ...all,
-          [part.slice(0, index).trim()]: part.slice(index + 1).trim(),
-        };
-      }, {} as Record<string, string>);
+    const cookies = trimmed.split(';').reduce((all, part) => {
+      const index = part.indexOf('=');
+      if (index === -1) {
+        return all;
+      }
+      return {
+        ...all,
+        [part.slice(0, index).trim()]: part.slice(index + 1).trim(),
+      };
+    }, {} as Record<string, string>);
 
     return {
       sid: cookies.sid,
@@ -117,13 +111,12 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
-  private getCookies(accessToken: string): MediumCookies | undefined {
-    if (!accessToken?.startsWith(COOKIES_PREFIX)) {
-      return undefined;
-    }
-    return JSON.parse(
-      AuthService.fixedDecryption(accessToken.slice(COOKIES_PREFIX.length))
-    );
+  private cookieLine(cookies: MediumCookies) {
+    return [
+      `sid=${cookies.sid}`,
+      ...(cookies.uid ? [`uid=${cookies.uid}`] : []),
+      `xsrf=${cookies.xsrf}`,
+    ].join('; ');
   }
 
   private cookieHeaders(cookies: MediumCookies, referer = '') {
@@ -135,11 +128,7 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
       Origin: 'https://medium.com',
       Referer: `https://medium.com/${referer}`,
       'x-xsrf-token': cookies.xsrf,
-      Cookie: [
-        `sid=${cookies.sid}`,
-        ...(cookies.uid ? [`uid=${cookies.uid}`] : []),
-        `xsrf=${cookies.xsrf}`,
-      ].join('; '),
+      Cookie: this.cookieLine(cookies),
     };
   }
 
@@ -185,7 +174,9 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
         this.identifier,
         JSON.stringify(errors),
         body,
-        `Medium refused ${operationName}: ${errors[0]?.message || 'unknown error'}`
+        `Medium refused ${operationName}: ${
+          errors[0]?.message || 'unknown error'
+        }`
       );
     }
 
@@ -316,9 +307,7 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
       return {
         refreshToken: '',
         expiresIn: dayjs().add(100, 'years').unix() - dayjs().unix(),
-        accessToken:
-          COOKIES_PREFIX +
-          AuthService.fixedEncryption(JSON.stringify(cookies)),
+        accessToken: this.cookieLine(cookies),
         id,
         name: name || username,
         picture: imageId
@@ -343,7 +332,7 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
   })
   async publications(accessToken: string, _: any, id: string) {
     // Only the integration token API lists them.
-    if (this.getCookies(accessToken)) {
+    if (this.parseCookies(accessToken)) {
       return [];
     }
 
@@ -389,23 +378,25 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
       ),
     });
     // The answer starts with Medium's anti-JSON-hijacking line.
-    const saved = (
-      await (
-        await this.fetch(
-          `https://medium.com/p/${createPost.id}/deltas`,
-          {
-            method: 'POST',
-            headers: this.cookieHeaders(cookies, `p/${createPost.id}/edit`),
-            body: deltas,
-          },
-          this.identifier
-        )
-      ).text()
-    ).replace(/^\]\)\}while\(1\);<\/x>/, '');
-    if (!saved.includes('"success":true')) {
+    const saved = JSON.parse(
+      (
+        await (
+          await this.fetch(
+            `https://medium.com/p/${createPost.id}/deltas`,
+            {
+              method: 'POST',
+              headers: this.cookieHeaders(cookies, `p/${createPost.id}/edit`),
+              body: deltas,
+            },
+            this.identifier
+          )
+        ).text()
+      ).replace(/^\]\)\}while\(1\);<\/x>/, '') || '{}'
+    );
+    if (!saved.success) {
       throw new BadBody(
         this.identifier,
-        saved,
+        JSON.stringify(saved),
         deltas,
         `Medium did not save the content of the draft ${createPost.mediumUrl}`
       );
@@ -434,7 +425,7 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
     postDetails: PostDetails[],
     integration: Integration
   ): Promise<PostResponse[]> {
-    const cookies = this.getCookies(accessToken);
+    const cookies = this.parseCookies(accessToken);
     if (cookies) {
       return this.postWithCookies(cookies, postDetails);
     }
