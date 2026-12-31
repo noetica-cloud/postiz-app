@@ -1,0 +1,87 @@
+---
+# Noetica's own image: a Postiz release plus the patches of this branch, for
+# the cluster of noetica-cloud/cluster-services (postiz/app/values.yaml).
+# Not for upstream: it lives only on the noetica/* branches of the fork.
+name: "Noetica image"
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'noetica/**'
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/noetica-cloud/postiz-app
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      # noetica/v2.31.0-medium at commit 1a2b3c4 gives v2.31.0-medium-1a2b3c4
+      - name: Image tag
+        id: tag
+        run: |
+          TAG="${GITHUB_REF_NAME#noetica/}-${GITHUB_SHA::7}"
+          [[ "$TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo "not usable as an image tag: $TAG" >&2; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          docker buildx build --platform linux/${{ matrix.arch }} \
+            -f Dockerfile.dev \
+            --build-arg "NEXT_PUBLIC_VERSION=$TAG" \
+            --pull \
+            --provenance=false --sbom=false \
+            --output "type=registry,name=$IMAGE:$TAG-${{ matrix.arch }}" .
+
+  manifest:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Create the multi-arch tag
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          docker buildx imagetools create -t "$IMAGE:$TAG" \
+            "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+          docker buildx imagetools inspect "$IMAGE:$TAG"
+          echo "Image: \`$IMAGE:$TAG\`" >> "$GITHUB_STEP_SUMMARY"
