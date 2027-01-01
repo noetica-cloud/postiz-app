@@ -261,6 +261,12 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
       return this.authenticateWithCookies(cookies);
     }
 
+    // A cookie line copied from document.cookie: the browser hides "sid"
+    // from it, and an integration token holds neither "=" nor ";".
+    if (/[=;]/.test(body.apiKey || '')) {
+      return 'No "sid" cookie in what was pasted: copy its value from the cookies of medium.com in the developer tools of the browser';
+    }
+
     try {
       const {
         data: { name, id, imageUrl, username },
