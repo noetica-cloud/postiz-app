@@ -20,6 +20,7 @@ import TwitchProvider from '@gitroom/frontend/components/new-launch/providers/tw
 import MastodonProvider from '@gitroom/frontend/components/new-launch/providers/mastodon/mastodon.provider';
 import BlueskyProvider from '@gitroom/frontend/components/new-launch/providers/bluesky/bluesky.provider';
 import LemmyProvider from '@gitroom/frontend/components/new-launch/providers/lemmy/lemmy.provider';
+import HackerNewsProvider from '@gitroom/frontend/components/new-launch/providers/hackernews/hackernews.provider';
 import WarpcastProvider from '@gitroom/frontend/components/new-launch/providers/warpcast/warpcast.provider';
 import TelegramProvider from '@gitroom/frontend/components/new-launch/providers/telegram/telegram.provider';
 import NostrProvider from '@gitroom/frontend/components/new-launch/providers/nostr/nostr.provider';
@@ -133,6 +134,10 @@ export const Providers = [
   {
     identifier: 'lemmy',
     component: LemmyProvider,
+  },
+  {
+    identifier: 'hackernews',
+    component: HackerNewsProvider,
   },
   {
     identifier: 'wrapcast',
