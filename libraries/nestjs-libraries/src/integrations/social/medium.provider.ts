@@ -38,7 +38,11 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
   ):
     | { type: 'refresh-token' | 'bad-body' | 'retry'; value: string }
     | undefined {
-    if (body.includes('Attention Required!') || body.includes('cf-chl')) {
+    if (
+      body.includes('Attention Required!') ||
+      body.includes('Just a moment') ||
+      body.includes('challenge-platform')
+    ) {
       return {
         type: 'bad-body',
         value:
@@ -86,9 +90,9 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
   private parseCookies(value: string): MediumCookies | undefined {
     const trimmed = (value || '').trim().replace(/^cookie:\s*/i, '');
     if (!/(^|;\s*)sid=/.test(trimmed)) {
-      return trimmed.startsWith('1:')
-        ? { sid: trimmed, xsrf: makeSecureId(16) }
-        : undefined;
+      // Firefox shows the value split as 1: "...": take it back as 1:...
+      const bare = trimmed.match(/^"?1\s*:\s*"?([^"\s;]+)"?$/);
+      return bare ? { sid: `1:${bare[1]}`, xsrf: makeSecureId(16) } : undefined;
     }
 
     const cookies = trimmed.split(';').reduce((all, part) => {
@@ -305,9 +309,14 @@ export class MediumProvider extends SocialAbstract implements SocialProvider {
       }
 
       const { id, name, username, imageId } =
-        JSON.parse(text)?.data?.viewer || {};
+        (text.startsWith('{') && JSON.parse(text)?.data?.viewer) || {};
       if (!id) {
-        return 'Invalid session cookie';
+        // Not the cookie itself: what Medium answered, to tell a signed-out
+        // session from a changed or refused request.
+        console.log(
+          `Medium connect: HTTP ${response.status} ${text.slice(0, 300)}`
+        );
+        return `Medium did not accept the session cookie (HTTP ${response.status})`;
       }
 
       return {
