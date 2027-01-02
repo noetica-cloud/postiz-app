@@ -29,6 +29,7 @@ import { WhopDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings
 import { MeweDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/mewe.dto';
 import { TumblrDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/tumblr.dto';
 import { ThreadsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/threads.dto';
+import { MatrixDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/matrix.dto';
 
 export type ProviderExtension<T extends string, M> = { __type: T } & M;
 export type AllProvidersSettings =
@@ -63,6 +64,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'mastodon', None>
   | ProviderExtension<'bluesky', None>
   | ProviderExtension<'telegram', None>
+  | ProviderExtension<'matrix', MatrixDto>
   | ProviderExtension<'nostr', None>
   | ProviderExtension<'moltbook', MoltbookDto>
   | ProviderExtension<'vk', None>
@@ -106,6 +108,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: setEmpty, name: 'mastodon' },
     { value: setEmpty, name: 'bluesky' },
     { value: setEmpty, name: 'telegram' },
+    { value: MatrixDto, name: 'matrix' },
     { value: setEmpty, name: 'nostr' },
     { value: setEmpty, name: 'vk' },
     { value: MoltbookDto, name: 'moltbook' },
