@@ -2,6 +2,7 @@ import { RedditSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/provider
 import { DiscourseDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/discourse.dto';
 import { PinterestSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/pinterest.dto';
 import { YoutubeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/youtube.settings.dto';
+import { PeertubeDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/peertube.dto';
 import { TikTokDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/tiktok.dto';
 import { MisskeyDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/misskey.dto';
 import { XDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/x.dto';
@@ -40,6 +41,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'lemmy', LemmySettingsDto>
   | ProviderExtension<'hackernews', HackerNewsDto>
   | ProviderExtension<'youtube', YoutubeSettingsDto>
+  | ProviderExtension<'peertube', PeertubeDto>
   | ProviderExtension<'pinterest', PinterestSettingsDto>
   | ProviderExtension<'pixelfed', None>
   | ProviderExtension<'dribbble', DribbbleDto>
@@ -87,6 +89,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: LemmySettingsDto, name: 'lemmy' },
     { value: HackerNewsDto, name: 'hackernews' },
     { value: YoutubeSettingsDto, name: 'youtube' },
+    { value: PeertubeDto, name: 'peertube' },
     { value: PinterestSettingsDto, name: 'pinterest' },
     { value: setEmpty, name: 'pixelfed' },
     { value: DribbbleDto, name: 'dribbble' },
