@@ -14,6 +14,7 @@ import { YoutubeProvider } from '@gitroom/nestjs-libraries/integrations/social/y
 import { TiktokProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.provider';
 import { TiktokBusinessProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.business.provider';
 import { PinterestProvider } from '@gitroom/nestjs-libraries/integrations/social/pinterest.provider';
+import { PixelfedProvider } from '@gitroom/nestjs-libraries/integrations/social/pixelfed.provider';
 import { DribbbleProvider } from '@gitroom/nestjs-libraries/integrations/social/dribbble.provider';
 import { LinkedinPageProvider } from '@gitroom/nestjs-libraries/integrations/social/linkedin.page.provider';
 import { ThreadsProvider } from '@gitroom/nestjs-libraries/integrations/social/threads.provider';
@@ -54,6 +55,7 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new TiktokProvider(),
   new TiktokBusinessProvider(),
   new PinterestProvider(),
+  new PixelfedProvider(),
   new DribbbleProvider(),
   new DiscordProvider(),
   new SlackProvider(),

@@ -11,6 +11,7 @@ import InstagramProvider from '@gitroom/frontend/components/new-launch/providers
 import YoutubeProvider from '@gitroom/frontend/components/new-launch/providers/youtube/youtube.provider';
 import TiktokProvider from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.provider';
 import PinterestProvider from '@gitroom/frontend/components/new-launch/providers/pinterest/pinterest.provider';
+import PixelfedProvider from '@gitroom/frontend/components/new-launch/providers/pixelfed/pixelfed.provider';
 import DribbbleProvider from '@gitroom/frontend/components/new-launch/providers/dribbble/dribbble.provider';
 import ThreadsProvider from '@gitroom/frontend/components/new-launch/providers/threads/threads.provider';
 import DiscordProvider from '@gitroom/frontend/components/new-launch/providers/discord/discord.provider';
@@ -97,6 +98,10 @@ export const Providers = [
   {
     identifier: 'pinterest',
     component: PinterestProvider,
+  },
+  {
+    identifier: 'pixelfed',
+    component: PixelfedProvider,
   },
   {
     identifier: 'dribbble',
