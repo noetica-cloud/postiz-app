@@ -10,6 +10,7 @@ import HashnodeProvider from '@gitroom/frontend/components/new-launch/providers/
 import FacebookProvider from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.provider';
 import InstagramProvider from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.collaborators';
 import YoutubeProvider from '@gitroom/frontend/components/new-launch/providers/youtube/youtube.provider';
+import PeertubeProvider from '@gitroom/frontend/components/new-launch/providers/peertube/peertube.provider';
 import TiktokProvider from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.provider';
 import PinterestProvider from '@gitroom/frontend/components/new-launch/providers/pinterest/pinterest.provider';
 import PixelfedProvider from '@gitroom/frontend/components/new-launch/providers/pixelfed/pixelfed.provider';
@@ -95,6 +96,10 @@ export const Providers = [
   {
     identifier: 'youtube',
     component: YoutubeProvider,
+  },
+  {
+    identifier: 'peertube',
+    component: PeertubeProvider,
   },
   {
     identifier: 'tiktok',
