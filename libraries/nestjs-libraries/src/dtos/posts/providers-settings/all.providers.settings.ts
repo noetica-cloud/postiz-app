@@ -21,6 +21,7 @@ import { HashnodeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/provid
 import { WordpressDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/wordpress.dto';
 import { GhostDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/ghost.dto';
 import { ListmonkDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/listmonk.dto';
+import { ButtondownDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/buttondown.dto';
 import { GmbSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/gmb.settings.dto';
 import { FarcasterDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/farcaster.dto';
 import { FacebookDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/facebook.dto';
@@ -59,6 +60,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'wordpress', WordpressDto>
   | ProviderExtension<'ghost', GhostDto>
   | ProviderExtension<'listmonk', ListmonkDto>
+  | ProviderExtension<'buttondown', ButtondownDto>
   | ProviderExtension<'gmb', GmbSettingsDto>
   | ProviderExtension<'facebook', FacebookDto>
   | ProviderExtension<'wrapcast', FarcasterDto>
@@ -105,6 +107,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: GhostDto, name: 'ghost' },
     { value: HashnodeSettingsDto, name: 'hashnode' },
     { value: ListmonkDto, name: 'listmonk' },
+    { value: ButtondownDto, name: 'buttondown' },
     { value: GmbSettingsDto, name: 'gmb' },
     { value: FarcasterDto, name: 'wrapcast' },
     { value: FacebookDto, name: 'facebook' },

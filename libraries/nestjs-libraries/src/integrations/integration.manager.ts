@@ -35,6 +35,7 @@ import { VkProvider } from '@gitroom/nestjs-libraries/integrations/social/vk.pro
 import { WordpressProvider } from '@gitroom/nestjs-libraries/integrations/social/wordpress.provider';
 import { GhostProvider } from '@gitroom/nestjs-libraries/integrations/social/ghost.provider';
 import { ListmonkProvider } from '@gitroom/nestjs-libraries/integrations/social/listmonk.provider';
+import { ButtondownProvider } from '@gitroom/nestjs-libraries/integrations/social/buttondown.provider';
 import { GmbProvider } from '@gitroom/nestjs-libraries/integrations/social/gmb.provider';
 import { KickProvider } from '@gitroom/nestjs-libraries/integrations/social/kick.provider';
 import { TwitchProvider } from '@gitroom/nestjs-libraries/integrations/social/twitch.provider';
@@ -83,6 +84,7 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new WordpressProvider(),
   new GhostProvider(),
   new ListmonkProvider(),
+  new ButtondownProvider(),
   new MoltbookProvider(),
   new WhopProvider(),
   new SkoolProvider(),
