@@ -40,6 +40,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'hackernews', HackerNewsDto>
   | ProviderExtension<'youtube', YoutubeSettingsDto>
   | ProviderExtension<'pinterest', PinterestSettingsDto>
+  | ProviderExtension<'pixelfed', None>
   | ProviderExtension<'dribbble', DribbbleDto>
   | ProviderExtension<'tiktok', TikTokDto>
   | ProviderExtension<'tiktok-business', TikTokDto>
@@ -85,6 +86,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: HackerNewsDto, name: 'hackernews' },
     { value: YoutubeSettingsDto, name: 'youtube' },
     { value: PinterestSettingsDto, name: 'pinterest' },
+    { value: setEmpty, name: 'pixelfed' },
     { value: DribbbleDto, name: 'dribbble' },
     { value: TikTokDto, name: 'tiktok' },
     { value: TikTokDto, name: 'tiktok-business' },
