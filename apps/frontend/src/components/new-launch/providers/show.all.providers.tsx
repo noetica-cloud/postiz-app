@@ -19,6 +19,7 @@ import SlackProvider from '@gitroom/frontend/components/new-launch/providers/sla
 import KickProvider from '@gitroom/frontend/components/new-launch/providers/kick/kick.provider';
 import TwitchProvider from '@gitroom/frontend/components/new-launch/providers/twitch/twitch.provider';
 import MastodonProvider from '@gitroom/frontend/components/new-launch/providers/mastodon/mastodon.provider';
+import MisskeyProvider from '@gitroom/frontend/components/new-launch/providers/misskey/misskey.provider';
 import BlueskyProvider from '@gitroom/frontend/components/new-launch/providers/bluesky/bluesky.provider';
 import LemmyProvider from '@gitroom/frontend/components/new-launch/providers/lemmy/lemmy.provider';
 import HackerNewsProvider from '@gitroom/frontend/components/new-launch/providers/hackernews/hackernews.provider';
@@ -133,6 +134,10 @@ export const Providers = [
   {
     identifier: 'mastodon',
     component: MastodonProvider,
+  },
+  {
+    identifier: 'misskey',
+    component: MisskeyProvider,
   },
   {
     identifier: 'bluesky',

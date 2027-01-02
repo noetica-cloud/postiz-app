@@ -3,6 +3,7 @@ import { DiscourseDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-set
 import { PinterestSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/pinterest.dto';
 import { YoutubeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/youtube.settings.dto';
 import { TikTokDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/tiktok.dto';
+import { MisskeyDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/misskey.dto';
 import { XDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/x.dto';
 import { LemmySettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/lemmy.dto';
 import { HackerNewsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/hackernews.dto';
@@ -62,6 +63,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'wrapcast', FarcasterDto>
   | ProviderExtension<'threads', ThreadsDto>
   | ProviderExtension<'mastodon', None>
+  | ProviderExtension<'misskey', MisskeyDto>
   | ProviderExtension<'bluesky', None>
   | ProviderExtension<'telegram', None>
   | ProviderExtension<'matrix', MatrixDto>
@@ -106,6 +108,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: FacebookDto, name: 'facebook' },
     { value: ThreadsDto, name: 'threads' },
     { value: setEmpty, name: 'mastodon' },
+    { value: MisskeyDto, name: 'misskey' },
     { value: setEmpty, name: 'bluesky' },
     { value: setEmpty, name: 'telegram' },
     { value: MatrixDto, name: 'matrix' },
