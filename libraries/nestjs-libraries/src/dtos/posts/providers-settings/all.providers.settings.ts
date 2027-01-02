@@ -1,4 +1,5 @@
 import { RedditSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/reddit.dto';
+import { DiscourseDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/discourse.dto';
 import { PinterestSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/pinterest.dto';
 import { YoutubeSettingsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/youtube.settings.dto';
 import { TikTokDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/tiktok.dto';
@@ -30,6 +31,7 @@ import { ThreadsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-setti
 export type ProviderExtension<T extends string, M> = { __type: T } & M;
 export type AllProvidersSettings =
   | ProviderExtension<'reddit', RedditSettingsDto>
+  | ProviderExtension<'discourse', DiscourseDto>
   | ProviderExtension<'lemmy', LemmySettingsDto>
   | ProviderExtension<'youtube', YoutubeSettingsDto>
   | ProviderExtension<'pinterest', PinterestSettingsDto>
@@ -70,6 +72,7 @@ type None = NonNullable<unknown>;
 export const allProviders = (setEmpty?: any) => {
   return [
     { value: RedditSettingsDto, name: 'reddit' },
+    { value: DiscourseDto, name: 'discourse' },
     { value: LemmySettingsDto, name: 'lemmy' },
     { value: YoutubeSettingsDto, name: 'youtube' },
     { value: PinterestSettingsDto, name: 'pinterest' },
