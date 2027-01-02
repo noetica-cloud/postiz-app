@@ -658,11 +658,6 @@ export class PeertubeProvider extends SocialAbstract implements SocialProvider {
   @Tool({
     description: 'List of the video channels of the account',
     dataSchema: [],
-    mcp: {
-      title: 'List Channels',
-      name: 'channelsList',
-      description: 'List the PeerTube channels a video can be published to',
-    },
   })
   async channels(
     accessToken: string,

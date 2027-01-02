@@ -397,12 +397,6 @@ export class DiscourseProvider
   @Tool({
     description: 'List of the categories of the forum',
     dataSchema: [],
-    mcp: {
-      title: 'List Categories',
-      name: 'categoriesList',
-      description:
-        'List the categories of the Discourse forum a topic can be published to',
-    },
   })
   async categories(
     accessToken: string,

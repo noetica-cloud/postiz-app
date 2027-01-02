@@ -243,11 +243,6 @@ export class GhostProvider extends SocialAbstract implements SocialProvider {
   @Tool({
     description: 'Get list of tags',
     dataSchema: [],
-    mcp: {
-      title: 'List Tags',
-      name: 'tagsList',
-      description: 'List the tags the Ghost site already has',
-    },
   })
   async tags(
     token: string,

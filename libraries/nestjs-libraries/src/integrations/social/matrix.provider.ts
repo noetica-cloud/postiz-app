@@ -570,11 +570,6 @@ export class MatrixProvider extends SocialAbstract implements SocialProvider {
   @Tool({
     description: 'List the Matrix rooms the account joined',
     dataSchema: [],
-    mcp: {
-      title: 'List Rooms',
-      name: 'roomsList',
-      description: 'List the Matrix rooms a message can be sent to',
-    },
   })
   async rooms(
     accessToken: string,
